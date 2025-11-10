@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>DISC Personality Assessment</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+    body {
+
+        font-family: Arial, sans-serif;
+
+        margin: 0;
+
+        background: #f4f5f7;
+
+        padding: 20px;
+
+    }
+
+    .container {
+
+        max-width: 900px;
+
+        margin: auto;
+
+        background: white;
+
+        padding: 25px;
+
+        border-radius: 8px;
+
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+
+    }
+
+    h1, h2 {
+
+        margin-top: 0;
+
+    }
+
+    .question {
+
+        padding: 15px;
+
+        margin-bottom: 18px;
+
+        border-bottom: 1px solid #ddd;
+
+    }
+
+    .btn {
+
+        padding: 12px 20px;
+
+        background: #0077cc;
+
+        border: none;
+
+        color: white;
+
+        border-radius: 6px;
+
+        cursor: pointer;
+
+        font-size: 16px;
+
+        margin-top: 20px;
+
+    }
+
+    .btn:hover {
+
+        background: #005ea3;
+
+    }
+
+    .hidden {
+
+        display: none;
+
+    }
+
+    .result-box {
+
+        background: #eef1f5;
+
+        padding: 20px;
+
+        border-radius: 6px;
+
+        margin-top: 20px;
+
+    }
+
+</style>
+
+</head>
+
+
+
+<body>
+
+<div class="container">
+
+    <h1>DISC Personality Assessment</h1>
+
+    <p>Answer all 20 questions. Choose the option that best fits you in most situations.</p>
+
+
+
+    <form id="discForm">
+
+
+
+        <!-- QUESTIONS -->
+
+        <div id="questions"></div>
+
+
+
+        <button type="button" class="btn" onclick="calculateDISC()">Submit Assessment</button>
+
+    </form>
+
+
+
+    <!-- RESULTS -->
+
+    <div id="resultsSection" class="hidden">
+
+        <h2>Your DISC Type</h2>
+
+        <div id="resultCard" class="result-box"></div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+/* -------------------------
+
+   20 MULTIPLE-CHOICE QUESTIONS
+
+--------------------------- */
+
+const questions = [
+
+    { q: "I prefer to take charge in group situations.", D: 1 },
+
+    { q: "I enjoy being the center of attention.", I: 1 },
+
+    { q: "I stay calm and steady under pressure.", S: 1 },
+
+    { q: "I focus on accuracy and correctness.", C: 1 },
+
+    { q: "I make decisions quickly.", D: 1 },
+
+    { q: "I like interacting with many people.", I: 1 },
+
+    { q: "I am patient with others.", S: 1 },
+
+    { q: "I double-check my work for errors.", C: 1 },
+
+    { q: "I am comfortable taking risks.", D: 1 },
+
+    { q: "I am enthusiastic and optimistic.", I: 1 },
+
+    { q: "I avoid conflict and keep the peace.", S: 1 },
+
+    { q: "I prefer structure and clear rules.", C: 1 },
+
+    { q: "I push others to move faster.", D: 1 },
+
+    { q: "I easily connect with new people.", I: 1 },
+
+    { q: "I am dependable and loyal.", S: 1 },
+
+    { q: "I solve problems logically.", C: 1 },
+
+    { q: "I speak directly and clearly.", D: 1 },
+
+    { q: "I enjoy group conversations.", I: 1 },
+
+    { q: "I stay consistent and predictable.", S: 1 },
+
+    { q: "I enjoy detailed and analytical tasks.", C: 1 }
+
+];
+
+
+
+/* -------------------------
+
+   RENDER QUESTIONS
+
+--------------------------- */
+
+function renderQuestions() {
+
+    const container = document.getElementById("questions");
+
+    let html = "";
+
+
+
+    questions.forEach((item, index) => {
+
+        html += `
+
+        <div class="question">
+
+            <strong>Question ${index+1}:</strong> ${item.q}<br><br>
+
+
+
+            <label><input type="radio" name="q${index}" value="${Object.keys(item)[1]}"> Yes</label><br>
+
+            <label><input type="radio" name="q${index}" value="0"> No</label>
+
+        </div>`;
+
+    });
+
+
+
+    container.innerHTML = html;
+
+}
+
+
+
+renderQuestions();
+
+
+
+/* -------------------------
+
+   CALCULATE RESULTS
+
+--------------------------- */
+
+function calculateDISC() {
+
+    let scores = { D: 0, I: 0, S: 0, C: 0 };
+
+
+
+    for (let i = 0; i < questions.length; i++) {
+
+        const choice = document.querySelector(`input[name="q${i}"]:checked`);
+
+        if (!choice) {
+
+            alert("Please answer all 20 questions.");
+
+            return;
+
+        }
+
+
+
+        if (choice.value !== "0") {
+
+            scores[choice.value]++;
+
+        }
+
+    }
+
+
+
+    showSingleType(scores);
+
+}
+
+
+
+/* -------------------------
+
+   SHOW ONLY THE TOP TYPE
+
+--------------------------- */
+
+function showSingleType(scores) {
+
+    const section = document.getElementById("resultsSection");
+
+    const card = document.getElementById("resultCard");
+
+    section.classList.remove("hidden");
+
+
+
+    // Determine highest scoring DISC type
+
+    const ranking = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+
+    const topType = ranking[0][0];
+
+    const topScore = ranking[0][1];
+
+
+
+    const descriptions = {
+
+        D: "Dominance – Direct, assertive, strong-willed.",
+
+        I: "Influence – Social, enthusiastic, persuasive.",
+
+        S: "Steadiness – Patient, calm, reliable.",
+
+        C: "Conscientiousness – Analytical, detail-oriented, precise."
+
+    };
+
+
+
+    card.innerHTML = `
+
+        <strong>Primary Type: ${topType}</strong><br><br>
+
+        <strong>Score:</strong> ${topScore}<br><br>
+
+        <p>${descriptions[topType]}</p>
+
+    `;
+
+}
+
+</script>
+
+
+
+</body>
+
+</html>
+
+
+
